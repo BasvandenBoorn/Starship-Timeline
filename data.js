@@ -1,5 +1,5 @@
 const SAMPLE = {
- "updated": "2026-11-24",
+ "updated": "2026-11-30",
  "vehicles": [
   {"id": "B19", "sub": "Flight 12", "kind": "booster", "off": 1},
   {"id": "B20", "sub": "Flight 13", "kind": "booster", "off": 1},
@@ -266,7 +266,12 @@ const SAMPLE = {
   {"v": "B25", "k": "A5", "d": "2026-11-10"},
   {"v": "B25", "k": "A6", "d": "2026-11-12"},
   {"v": "S47", "k": "first", "d": "2026-11-14"},
-  {"v": "B25", "k": "A6", "d": "2026-11-22"}
+  {"v": "B25", "k": "AX", "d": "2026-11-22"},
+  {"v": "B25", "k": "F2", "d": "2026-11-23"},
+  {"v": "B25", "k": "FX", "d": "2026-11-25"},
+  {"v": "S46", "k": "pez", "d": "2026-11-18"},
+  {"v": "S46", "k": "FX4", "d": "2026-11-23"},
+  {"v": "S46", "k": "CX3", "d": "2026-11-25"}
  ],
  "bench": {"booster": {"stack": {"days": 42, "src": "B23"}, "outfit": {"days": 15, "src": "B18"}, "proof": {"days": 3, "src": "B20"}, "raptor": {"days": 28, "src": "B19"}, "lpt": {"days": 3, "src": "B20"}, "flight": {"days": 12, "src": "B20"}}, "ship": {}},
  "ref": {"booster": "B23", "ship": "S45"}
