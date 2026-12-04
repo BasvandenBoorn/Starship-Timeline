@@ -78,6 +78,8 @@ button:not(:disabled):hover{filter:brightness(1.25)}
 <div id="gate" class="card ed" hidden><h2>Settings are locked</h2><p>Enter the PIN to continue.</p><form id="gf" style="display:flex;gap:8px;grid-template-columns:none"><input id="gp" type="password" placeholder="PIN" autocomplete="off"><button>Unlock</button></form><p id="gm"></p></div>
 <div id="setc">
 <div class="card ed"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="un">Undo</button><button id="re">Redo</button><span style="color:var(--mute)">Undo or redo your changes (until you reload the page).</span></div></div>
+ <div class="card ed"><h2>Timeline &amp; stacking pace</h2><p>Choose whether the First section and PEZ milestones appear in the timeline and stacking pace chart.</p>
+  <label class="ck" style="color:var(--ink);font-size:13px;padding:0"><input id="countFirstPez" type="checkbox" checked> Count “First section” and “PEZ”</label></div>
 <div class="card ed"><h2>Forecast benchmarks</h2><p>Reference durations the forecast uses per phase. Leave Days empty for "auto" (the fastest completed phase found in your data). The stack reference vehicle is used to match stacking progress.</p>
  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px"><label>Booster stack reference<select id="rfb"></select></label><label>Ship stack reference<select id="rfs"></select></label></div>
  <div class="tw"><table><thead><tr><th>Phase</th><th>Booster days</th><th>Booster source</th><th>Ship days</th><th>Ship source</th></tr></thead><tbody id="bt"></tbody></table></div></div>
@@ -166,6 +168,8 @@ const iso=()=>new Date().toLocaleDateString("sv-SE");
 function change(){S.updated=iso();snap();refresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),zoom=1,hid=new Set(),kind="booster";
+let countFirstPez=true;
+try{const saved=localStorage.getItem("ss-count-first-pez");if(saved!==null)countFirstPez=saved==="true"}catch(e){}
 let hist=[],redo=[],last="";try{localStorage.removeItem(KEY+"-bk")}catch(e){}
 function snap(){hist.push({t:Date.now(),s:last});if(hist.length>30)hist.shift();redo=[]}
 function undo(){if(!hist.length)return;redo.push(last);S=JSON.parse(hist.pop().s);refresh()}
@@ -204,7 +208,7 @@ function draw(){TT.style.display="none";
    else sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c},g);
    const nm=PT[p.t][2]??""; if(nm&&w>nm.length*6.5+10)sv("text",{x:x1+7,y:y0+48,class:"lb"},g,nm);
    tipOn(g,[v.id+" · "+PT[p.t][0],fd(ts(p.s),fy)+" → "+fd(ts(p.e),fy)+" ("+Math.round((ts(p.e)-ts(p.s))/D)+" days)"+(p.f?" · forecast":""),p.n||""]);g.onclick=()=>info(`${v.id} · ${PT[p.t][0]} · ${fd(ts(p.s),fy)} → ${fd(ts(p.e),fy)}${p.f?" · forecast":""}${p.n?" · "+p.n:""}`)});
-  if(!hid.has("stack")){const sms=X.stack.filter(m=>m.v===v.id&&!m.f&&m.k!=="complete").sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),f0=X.stack.find(m=>m.v===v.id&&m.k==="first"&&!m.f),sp=ph.filter(p=>p.v===v.id&&p.t==="stack"),t0=f0?ts(f0.d):sp.length?Math.min(...sp.map(p=>ts(p.s))):null;
+  if(!hid.has("stack")){const sms=X.stack.filter(m=>m.v===v.id&&!m.f&&m.k!=="complete"&&(countFirstPez||!["first","pez"].includes(m.k))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),f0=X.stack.find(m=>m.v===v.id&&m.k==="first"&&!m.f),sp=ph.filter(p=>p.v===v.id&&p.t==="stack"),t0=f0?ts(f0.d):sp.length?Math.min(...sp.map(p=>ts(p.s))):null;
    const cm=X.stack.find(m=>m.v===v.id&&m.k==="complete"&&!m.f),rp=S.phases.find(p=>p.v===v.id&&p.t==="stack"&&p.e),cd=cm?cm.d:rp?rp.e:null; // big ring only when stacking is finished
    const ring=(d,title,big)=>{const n=sv("circle",{cx:x(ts(d)),cy:y0+18,r:big?7:5,fill:big?"#fff":"#151b25",stroke:"#fff","stroke-width":big?2.4:1.6,style:"cursor:pointer"},svg),tt=[v.id+" · "+title,fd(ts(d),fy)+(t0!=null?" · "+Math.round((ts(d)-t0)/D)+" days after first section":""),"Stack progress"];tipOn(n,tt);n.onclick=()=>info(tt.join(" · "))};
    sms.forEach(m=>{const df=sm(v.kind).find(a=>a[0]===m.k)||[0,m.k,""];ring(m.d,df[1]+(df[2]?" ("+df[2]+")":""),false)}); // oldest first, so newer rings sit on top
@@ -223,7 +227,7 @@ function draw(){TT.style.display="none";
 function pace(){
  const p=$("pace");p.innerHTML="";
  const vs=S.vehicles.filter(v=>v.kind===kind&&!v.off),sk=new Set(sm(kind).map(m=>m[0]));
- const cats=[...sm(kind).map(m=>({k:m[0],n:m[1],s:m[2]})),...["cryo","static","launch"].filter(k=>!phid.has(k)).map(k=>({k,n:ET[k][0],s:""}))];
+ const cats=[...sm(kind).filter(m=>countFirstPez||!["first","pez"].includes(m[0])).map(m=>({k:m[0],n:m[1],s:m[2]})),...["cryo","static","launch"].filter(k=>!phid.has(k)).map(k=>({k,n:ET[k][0],s:""}))];
  const pts=vs.map((v,vi)=>{const st=X.stack.filter(m=>m.v===v.id),sp=X.phases.filter(q=>q.v===v.id&&q.t==="stack"),get=k=>st.find(m=>m.k===k);
   const f0=get("first"),t0=f0?ts(f0.d):sp.length?Math.min(...sp.map(q=>ts(q.s))):null,a=[];
   if(t0!=null)cats.forEach((c,i)=>{let d,f=0;
@@ -346,6 +350,8 @@ function showImg(url,name){const m=document.createElement("div");m.style.cssText
  const a=mk("a",0,"Download PNG");a.href=url;a.download=name;a.style.cssText="background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:600";
  const x=mk("button",0,"Close");x.onclick=()=>m.remove();bar.append(a,x);m.append(bar,im);m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);try{a.click()}catch(e){}}
 $("shot").onclick=shot;$("un").onclick=undo;$("re").onclick=redoF;
+$("countFirstPez").checked=countFirstPez;
+$("countFirstPez").onchange=()=>{countFirstPez=$("countFirstPez").checked;try{localStorage.setItem("ss-count-first-pez",String(countFirstPez))}catch(e){}draw()};
 addEventListener("keydown",e=>{if(page==="settings"&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){e.preventDefault();e.shiftKey?redoF():undo()}});
 let page=location.hash==="#settings"?"settings":"view";
 let unlocked=false;
