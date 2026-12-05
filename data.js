@@ -1,5 +1,5 @@
 const SAMPLE = {
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "vehicles": [
   {"id": "B19", "sub": "Flight 12", "kind": "booster", "off": 1},
   {"id": "B20", "sub": "Flight 13", "kind": "booster", "off": 1},
@@ -8,6 +8,7 @@ const SAMPLE = {
   {"id": "B23", "sub": "Flight 16", "kind": "booster", "off": 0},
   {"id": "B24", "sub": "Flight 17", "kind": "booster", "off": 0},
   {"id": "B25", "sub": "Flight 18", "kind": "booster", "off": 0},
+  {"id": "B26", "sub": "Flight 19", "kind": "booster", "off": 0},
   {"id": "S39", "sub": "Flight 12", "kind": "ship", "off": 1},
   {"id": "S40", "sub": "Flight 13", "kind": "ship", "off": 1},
   {"id": "S41", "sub": "Flight 14", "kind": "ship", "off": 1},
@@ -89,7 +90,8 @@ const SAMPLE = {
   {"v": "B25", "t": "stack", "s": "2026-11-02", "e": "2026-12-04"},
   {"v": "B25", "t": "outfit", "s": "2026-12-04", "e": ""},
   {"v": "S43", "t": "raptor", "s": "2026-10-25", "e": "2026-12-04"},
-  {"v": "S43", "t": "lpt", "s": "2026-12-04", "e": ""}
+  {"v": "S43", "t": "lpt", "s": "2026-12-04", "e": ""},
+  {"v": "B26", "t": "stack", "s": "2026-12-05", "e": ""}
  ],
  "events": [
   {"v": "B19", "t": "cryo", "d": "2026-02-02", "n": "Partial Cryo"},
@@ -148,7 +150,9 @@ const SAMPLE = {
   {"v": "S42", "t": "launch", "d": "2026-11-13", "n": ""},
   {"v": "B24", "t": "cryo", "d": "2026-11-22", "n": ""},
   {"v": "S44", "t": "cryo", "d": "2026-11-20", "n": "2x Cryo"},
-  {"v": "S44", "t": "cryo", "d": "2026-11-23", "n": ""}
+  {"v": "S44", "t": "cryo", "d": "2026-11-23", "n": ""},
+  {"v": "S43", "t": "static", "d": "2026-12-04", "n": "single engine"},
+  {"v": "S43", "t": "static", "d": "2026-12-05", "n": "6 - 60 seconds"}
  ],
  "stack": [
   {"v": "B19", "k": "first", "d": "2025-11-27"},
@@ -275,7 +279,8 @@ const SAMPLE = {
   {"v": "S46", "k": "FX4", "d": "2026-11-23"},
   {"v": "S46", "k": "CX3", "d": "2026-11-25"},
   {"v": "B25", "k": "complete", "d": "2026-12-04"},
-  {"v": "S46", "k": "A34", "d": "2026-12-03"}
+  {"v": "S46", "k": "A34", "d": "2026-12-03"},
+  {"v": "B26", "k": "first", "d": "2026-12-05"}
  ],
  "bench": {"booster": {"stack": {"days": 42, "src": "B23"}, "outfit": {"days": 15, "src": "B18"}, "proof": {"days": 3, "src": "B20"}, "raptor": {"days": 28, "src": "B19"}, "lpt": {"days": 3, "src": "B20"}, "flight": {"days": 12, "src": "B20"}}, "ship": {}},
  "ref": {"booster": "B23", "ship": "S45"}
