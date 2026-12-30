@@ -309,7 +309,8 @@ const SAMPLE = {
   {"v": "S47", "k": "CX3", "d": "2026-12-19"},
   {"v": "B26", "k": "A6", "d": "2026-12-15"},
   {"v": "S48", "k": "first", "d": "2026-12-17"},
-  {"v": "S49", "k": "first", "d": "2026-12-29"}
+  {"v": "S49", "k": "first", "d": "2026-12-29"},
+  {"v": "B26", "k": "AX", "d": "2026-12-29"}
  ],
  "bench": {"booster": {"stack": {"days": 42, "src": "B23"}, "outfit": {"days": 15, "src": "B18"}, "proof": {"days": 3, "src": "B20"}, "raptor": {"days": 28, "src": "B19"}, "lpt": {"days": 3, "src": "B20"}, "flight": {"days": 12, "src": "B20"}}, "ship": {}},
  "ref": {"booster": "B23", "ship": "S45"}
