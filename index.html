@@ -82,7 +82,7 @@ button:not(:disabled):hover{filter:brightness(1.25)}
  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px"><label>Booster stack reference<select id="rfb"></select></label><label>Ship stack reference<select id="rfs"></select></label></div>
  <div class="tw"><table><thead><tr><th>Phase</th><th>Booster days</th><th>Booster source</th><th>Ship days</th><th>Ship source</th></tr></thead><tbody id="bt"></tbody></table></div></div>
 <div class="card ed">
- <h2>Enter milestones</h2><p>Changes only live until you reload the page: use Export data.js and put the result in your data.js file. Forecasts use the same method as starship-timeline.pages.dev: a fastest-benchmark duration per phase, with stacking matched against a reference vehicle (edit BENCH / STACK_REF at the top of the script). You can enter the same vehicle + phase/milestone/event multiple times; existing entries are kept. Leave End empty for a phase that is still in progress.</p>
+ <h2>Enter milestones</h2><p>Transport to Cape and Refurbishment are phases (choose them in the Phase form; leave End empty while ongoing). A launch outcome (recovered, splashdown, lost, no catch) is set on the Launch event. Changes only live until you reload the page: use Export data.js and put the result in your data.js file. Forecasts use the same method as starship-timeline.pages.dev: a fastest-benchmark duration per phase, with stacking matched against a reference vehicle (edit BENCH / STACK_REF at the top of the script). You can enter the same vehicle + phase/milestone/event multiple times; existing entries are kept. Leave End empty for a phase that is still in progress.</p>
  <form id="fv"><label>Vehicle ID<input id="vi" placeholder="B25 or S42" required></label><label>Description<input id="vs" placeholder="Stacking"></label>
   <label>Type<select id="vk"><option value="booster">Booster</option><option value="ship">Ship</option></select></label><button>Add vehicle</button></form>
  <form id="fp"><label>Vehicle<select class="vsel" id="pv"></select></label><label>Phase<select id="pt"></select></label>
@@ -90,7 +90,7 @@ button:not(:disabled):hover{filter:brightness(1.25)}
   <button>Add phase</button></form>
  <form id="fs"><label>Vehicle<select class="vsel" id="sv"></select></label><label>Stacking milestone<select id="sk"></select></label><label>Date<input type="date" id="sd" required></label><button>Add stacking milestone</button></form>
  <form id="fe"><label>Vehicle<select class="vsel" id="ev"></select></label><label>Event<select id="et"></select></label>
-  <label>Date<input type="date" id="ed" required></label><label>Note<input id="en" placeholder="optional"></label>
+  <label>Date<input type="date" id="ed" required></label><label>Note<input id="en" placeholder="optional"></label><label>Launch outcome<select id="eo"><option value="">Unknown</option><option value="recovered">Recovered</option><option value="splashdown">Splashdown</option><option value="lost">Not recovered / lost</option><option value="no_catch">No catch attempted</option></select></label>
   <button>Add event</button></form>
  <div style="margin-bottom:10px"><select id="tf"></select></div>
  <div class="tw"><table><thead><tr><th>Vehicle</th><th>Type</th><th>When</th><th>Note</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -103,8 +103,17 @@ button:not(:disabled):hover{filter:brightness(1.25)}
 <script>window.__dataErr="";addEventListener("error",function(e){if(e.filename&&/data\.js/.test(e.filename))window.__dataErr=e.message},true)</script>
 <script src="data.js"></script>
 <script>
-const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"]};
+const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"],transport:["Transport to Cape","#2a7f8f","Transport"],refurb:["Refurbishment","#6f7d3e","Refurb"]};
 const ET={ring:["Stack progress","#ffffff"],cryo:["Cryo","#2b8fc0"],static:["Static fire","#d9702a"],launch:["Launch","#7c5fcf"],issue:["Issue","#d9473f"],fts:["FTS","#e6c229"],spin:["Spin Prime","#2fa563"],starlink:["Starlink","#d36fc7"],stackdone:["Stack complete","#cfd6e2"]};
+const OUT={recovered:["Recovered","#287c53"],splashdown:["Splashdown","#207d8a"],lost:["Not recovered / lost","#b94a48"],no_catch:["No catch attempted","#586e83"],unknown:["Recovery unknown","#7765a8"]}; // launch outcome = recovery outcome (set on the Launch event)
+const oc=e=>OUT[e.o]?e.o:"unknown";
+function glyph(g,o){const P=(d,a)=>sv("path",{d,...a},g),st={fill:"none",stroke:"#fff","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"};
+ P("M6.5 2.5C3.9 5.1 3 8 3 11v5.5L1 20h4.2l1.3-2.2L7.8 20H12l-2-3.5V11c0-3-.9-5.9-3.5-8.5Z",{fill:"#fff"});
+ if(o==="recovered")P("m13 13 3.2 3.2 5.8-7.2",st);else if(o==="lost")P("m14 9 7 7m0-7-7 7",st);
+ else if(o==="splashdown")P("M12 11c1.7-2 3.3-2 5 0 1.7 2 3.3 2 5 0M12 16c1.7-2 3.3-2 5 0 1.7 2 3.3 2 5 0",st);
+ else if(o==="no_catch")P("M14 13h8",st);
+ else{P("M14 8a3.5 3.5 0 0 1 7 0c0 3-3.5 3-3.5 6",st);sv("circle",{cx:17.5,cy:17.4,r:1.25,fill:"#fff"},g)}}
+const oIcon=o=>{const v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.setAttribute("viewBox","0 0 24 24");v.setAttribute("width",21);v.setAttribute("height",21);sv("circle",{cx:12,cy:12,r:11.5,fill:OUT[o][1]},v);glyph(sv("g",{transform:"translate(2.2 2.2) scale(.8167)"},v),o);return v};
 const EVL=()=>["spin","cryo","static","fts",...(kind==="ship"?["starlink"]:[]),"launch","issue"]; // legend / filter order per tab
 // Stacking milestones for the pace chart: [key, name, sublabel]. Edit freely.
 // Stacking milestones for the pace chart, per vehicle kind: [key, name, sublabel]. Edit freely.
@@ -138,9 +147,10 @@ function derive(){
  const o={phases:[],events:[...E],stack:[...K]};
  S.vehicles.forEach(v=>{
   const mine=P.filter(p=>p.v===v.id),has=t=>mine.find(p=>p.t===t);let li=-1;ORDER.forEach((t,i)=>{if(has(t))li=i});
-  mine.forEach(p=>o.phases.push(p.e?p:{...p,e:dstr(Math.max(ts(p.s),bd))}));
+  mine.forEach(p=>{o.phases.push(p.e?p:{...p,e:dstr(Math.max(ts(p.s),bd))});if(!p.e&&(p.t==="transport"||p.t==="refurb"))o.phases.push({v:v.id,t:p.t,s:dstr(Math.max(ts(p.s),bd)),e:dstr(Math.max(ts(p.s),bd)+14*D),f:1,c:1,open:1,n:"Ongoing; no end date has been established."})});
   if(li<0||E.some(e=>e.v===v.id&&e.t==="launch"))return;
   const last=has(ORDER[li]);let s=last.e?ts(last.e):ts(last.s);
+  if(last.e)mine.filter(p=>p.t==="transport"&&ts(p.s)>=ts(last.e)).forEach(p=>{s=Math.max(s,p.e?ts(p.e):bd)}); // the forecast continues after the transport to the Cape
   for(let i=last.e?li+1:li;i<6;i++){const t=ORDER[i],b=bench(v.kind,t),est=t==="stack"?stackEst(v):null,g=est?est.date:s+b.days*D,e=Math.max(g,bd),s0=Math.max(s,bd);
    if(e>s0)o.phases.push({v:v.id,t,s:dstr(s0),e:dstr(e),f:1,c:(i===li&&!last.e)?1:0,n:(est?"Milestone-matched estimate from "+est.k+" progress on "+est.rid+".":"Fastest comparable interval from "+b.src+".")+" Duration: "+Math.round((e-s0)/D)+" days."});
    const ek={stack:"stackdone",outfit:"cryo",lpt:"static",flight:"launch"}[t];
@@ -200,7 +210,7 @@ function draw(){TT.style.display="none";
  vs.forEach((v,i)=>{const y0=34+i*RH;
   ph.filter(p=>p.v===v.id&&!hid.has(p.t)&&!(p.f&&hid.has("fc"))).forEach(p=>{
    const x1=x(ts(p.s)),w=Math.max(3,x(ts(p.e))-x1),c=PT[p.t][1],g=sv("g",{style:"cursor:pointer"},svg);
-   if(p.f){sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c,opacity:.55},g);sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:"url(#h)",...(p.c?{}:{stroke:"#ffffff77","stroke-dasharray":"4 3"})},g)}
+   if(p.open){sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c,opacity:.27,stroke:"#9aa7b8","stroke-dasharray":"5 3"},g);sv("path",{d:`M${x1+w-10} ${y0+38} l5 6 -5 6`,fill:"none",stroke:"#9aa7b8","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},g)}else if(p.f){sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c,opacity:.55},g);sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:"url(#h)",...(p.c?{}:{stroke:"#ffffff77","stroke-dasharray":"4 3"})},g)}
    else sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c},g);
    const nm=PT[p.t][2]??""; if(nm&&w>nm.length*6.5+10)sv("text",{x:x1+7,y:y0+48,class:"lb"},g,nm);
    tipOn(g,[v.id+" · "+PT[p.t][0],fd(ts(p.s),fy)+" → "+fd(ts(p.e),fy)+" ("+Math.round((ts(p.e)-ts(p.s))/D)+" days)"+(p.f?" · forecast":""),p.n||""]);g.onclick=()=>info(`${v.id} · ${PT[p.t][0]} · ${fd(ts(p.s),fy)} → ${fd(ts(p.e),fy)}${p.f?" · forecast":""}${p.n?" · "+p.n:""}`)});
@@ -214,7 +224,7 @@ function draw(){TT.style.display="none";
    const n=ring?sv("circle",{cx,cy,r:5,fill:"none",stroke:"#fff","stroke-width":1.6},svg)
     :e.f?sv("rect",{x:cx-7,y:cy-7,width:14,height:14,transform:`rotate(45 ${cx} ${cy})`,rx:2,fill:"#10141b",stroke:c,"stroke-width":2,"stroke-dasharray":"3 2"},svg)
     :sv("circle",{cx,cy,r:8,fill:c,stroke:"#10141b","stroke-width":2},svg);
-   n.style.cursor="pointer";tipOn(n,[v.id+" · "+ET[e.t][0],fd(ts(e.d),fy)+(e.f?" · forecast":""),e.n||""]);n.onclick=()=>info(`${v.id} · ${ET[e.t][0]} · ${fd(ts(e.d),fy)}${e.f?" · forecast":""}${e.n?" · "+e.n:""}`)})});
+   n.style.cursor="pointer";tipOn(n,[v.id+" · "+ET[e.t][0],fd(ts(e.d),fy)+(e.f?" · forecast":""),e.n||"",e.t==="launch"&&!e.f?"Outcome: "+OUT[oc(e)][0]:""]);n.onclick=()=>info(`${v.id} · ${ET[e.t][0]} · ${fd(ts(e.d),fy)}${e.f?" · forecast":""}${e.n?" · "+e.n:""}${e.t==="launch"&&!e.f?" · "+OUT[oc(e)][0]:""}`);if(e.t==="launch"&&!e.f){n.setAttribute("fill",OUT[oc(e)][1]);glyph(sv("g",{transform:"translate(2.2 2.2) scale(.8167)"},sv("g",{transform:`translate(${cx-8} ${cy-8}) scale(.696)`,style:"pointer-events:none"},svg)),oc(e))}})});
  const tx=x(now);sv("line",{x1:tx,x2:tx,y1:22,y2:H,stroke:"#ff5a36","stroke-width":2},svg);sv("text",{x:tx+6,y:44,style:"fill:#ff5a36;font-weight:600"},svg,"Today "+fd(now));
  const ux=x(ts(S.updated));sv("line",{x1:ux,x2:ux,y1:22,y2:H,stroke:"#fff","stroke-dasharray":"3 3","stroke-opacity":.7},svg);sv("text",{x:ux-6,y:44,"text-anchor":"end"},svg,"Updated "+fd(ts(S.updated)));
  if(!vs.length)info(S.vehicles.some(v=>v.kind===kind)?"Select at least one vehicle.":"No vehicles in this tab yet. Add one below.");
@@ -255,7 +265,9 @@ function legend(){const g=$("lg");g.innerHTML="";
  const it=[...Object.entries(PT).map(([k,[n,c]])=>[k,n,`background:${c}`]),["fc","Runtime forecast","background:repeating-linear-gradient(45deg,#fff5 0 2px,#fff2 2px 4px);border:1px dashed #fff8"],
   ...EVL().map(k=>[k,ET[k][0],`background:${ET[k][1]};border-radius:50%`])];
  it.forEach(([k,n,st])=>{const b=mk("button",hid.has(k)?"off":"");const i=mk("i");i.style.cssText=st;b.append(i,n);
-  b.onclick=e=>{if(e.shiftKit||e.shiftKey){hid=new Set(it.map(a=>a[0]).filter(a=>a!==k))}else hid.has(k)?hid.delete(k):hid.add(k);legend();draw()};g.appendChild(b)});$("rf").disabled=!hid.size;$("rf").onclick=()=>{hid=new Set();legend();draw()}}
+  b.onclick=e=>{if(e.shiftKit||e.shiftKey){hid=new Set(it.map(a=>a[0]).filter(a=>a!==k))}else hid.has(k)?hid.delete(k):hid.add(k);legend();draw()};g.appendChild(b)});const ol=mk("div");ol.style.cssText="width:100%;display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--mute);font-size:12px;align-items:center";
+ ol.append("Launch outcomes:",...Object.entries(OUT).filter(([k])=>k!=="unknown"||S.events.some(e=>e.t==="launch"&&!e.f&&!e.o)).map(([k,[n]])=>{const t=mk("span",0,n);t.style.cssText="display:inline-flex;align-items:center;gap:6px;color:#cfd4dc";t.prepend(oIcon(k));return t}));g.appendChild(ol);
+ $("rf").disabled=!hid.size;$("rf").onclick=()=>{hid=new Set();legend();draw()}}
 function fillEt(){const c=$("et").value,v=S.vehicles.find(x=>x.id===$("ev").value),ks=Object.keys(ET).filter(k=>k!=="starlink"||(v&&v.kind==="ship"));$("et").innerHTML=ks.map(k=>`<option value="${k}">${ET[k][0]}</option>`).join("");if(ks.includes(c))$("et").value=c}
 function fillSk(){const c=$("sk").value,l=smv($("sv").value);$("sk").innerHTML=l.map(m=>`<option value="${m[0]}">${m[1]}${m[2]?" "+m[2]:""}</option>`).join("");if(l.some(m=>m[0]===c))$("sk").value=c}
 let editing=null,tf="";
@@ -266,10 +278,10 @@ function startEdit(k,o){endEdit();editing={k,o};const f=$(FM[k][0]),b=f.querySel
  if(k==="v"){$("vi").value=o.id;$("vs").value=o.sub||"";$("vk").value=o.kind}
  if(k==="p"){$("pv").value=o.v;$("pt").value=o.t;$("ps").value=o.s;$("pe").value=o.e||""}
  if(k==="s"){$("sv").value=o.v;fillSk();$("sk").value=o.k;$("sd").value=o.d}
- if(k==="e"){$("ev").value=o.v;fillEt();$("et").value=o.t;$("ed").value=o.d;$("en").value=o.n||""}
+ if(k==="e"){$("ev").value=o.v;fillEt();$("et").value=o.t;$("ed").value=o.d;$("en").value=o.n||"";$("eo").value=o.o||""}
  f.scrollIntoView({behavior:"smooth",block:"center"})}
 function benchUI(){const B=S.bench,b=$("bt");b.innerHTML="";
- Object.keys(PT).forEach(t=>{const tr=b.insertRow();tr.insertCell().textContent=PT[t][0];
+ ORDER.forEach(t=>{const tr=b.insertRow();tr.insertCell().textContent=PT[t][0];
   ["booster","ship"].forEach(k=>{const cur=(B[k]||{})[t]||{},d=mk("input"),w=mk("input");d.type="number";d.min=0;d.placeholder="auto";d.value=cur.days??"";d.style.width="84px";w.placeholder="source";w.value=cur.src||"";w.style.width="96px";
    const put=()=>{B[k]=B[k]||{};if(d.value==="")delete B[k][t];else B[k][t]={days:+d.value,src:w.value.trim()};change()};d.onchange=put;w.onchange=put;tr.insertCell().append(d);tr.insertCell().append(w)})});
  [["rfb","booster"],["rfs","ship"]].forEach(([id,k])=>{const sel=$(id);sel.innerHTML='<option value="">(none)</option>'+S.vehicles.filter(v=>v.kind===k).map(v=>`<option>${v.id}</option>`).join("");sel.value=S.ref[k]||"";sel.onchange=()=>{S.ref[k]=sel.value;change()}})}
@@ -300,7 +312,7 @@ $("fv").onsubmit=e=>{e.preventDefault();const id=$("vi").value.trim(),ed=editing
 $("fp").onsubmit=e=>{e.preventDefault();const ed=editing&&editing.k==="p"?editing.o:null;S.phases=S.phases.filter(p=>p!==ed);S.phases.push({v:$("pv").value,t:$("pt").value,s:$("ps").value,e:$("pe").value});endEdit();change()};
 $("tf").onchange=()=>{tf=$("tf").value;editor()};$("sv").onchange=fillSk;$("ev").onchange=fillEt;
 $("fs").onsubmit=e=>{e.preventDefault();const ed=editing&&editing.k==="s"?editing.o:null;S.stack=S.stack.filter(m=>m!==ed);S.stack.push({v:$("sv").value,k:$("sk").value,d:$("sd").value});endEdit();change()};
-$("fe").onsubmit=e=>{e.preventDefault();const ed=editing&&editing.k==="e"?editing.o:null;S.events=ed?S.events.filter(x=>x!==ed):S.events;S.events.push({v:$("ev").value,t:$("et").value,d:$("ed").value,n:$("en").value.trim()});$("en").value="";endEdit();change()};
+$("fe").onsubmit=e=>{e.preventDefault();const ed=editing&&editing.k==="e"?editing.o:null;S.events=ed?S.events.filter(x=>x!==ed):S.events;S.events.push({v:$("ev").value,t:$("et").value,d:$("ed").value,n:$("en").value.trim(),...($("eo").value?{o:$("eo").value}:{})});$("en").value="";$("eo").value="";endEdit();change()};
 const fmt=v=>v&&typeof v==="object"?(Array.isArray(v)?"["+v.map(fmt).join(", ")+"]":"{"+Object.entries(v).map(([k,x])=>JSON.stringify(k)+": "+fmt(x)).join(", ")+"}"):JSON.stringify(v);
 const toDataJs=d=>"const SAMPLE = {\n"+Object.entries(d).map(([k,v])=>Array.isArray(v)&&v.length?` "${k}": [\n`+v.map(x=>"  "+fmt(x)).join(",\n")+"\n ]":` "${k}": ${fmt(v)}`).join(",\n")+"\n};\n";
 $("ex").onclick=()=>{$("io").hidden=false;$("io").value=toDataJs(S);$("io").select()};
