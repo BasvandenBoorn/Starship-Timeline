@@ -103,7 +103,7 @@ button:not(:disabled):hover{filter:brightness(1.25)}
 <script>window.__dataErr="";addEventListener("error",function(e){if(e.filename&&/data\.js/.test(e.filename))window.__dataErr=e.message},true)</script>
 <script src="data.js"></script>
 <script>
-const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"],transport:["Transport to Cape","#2a7f8f","Transport"],refurb:["Refurbishment","#6f7d3e","Refurb"]};
+const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"],transport:["Transport to Cape","#a8587a","Transport"],refurb:["Refurbishment","#6f7d3e","Refurb"],inflight:["In flight","#b8452f","In flight"]};
 const ET={ring:["Stack progress","#ffffff"],cryo:["Cryo","#2b8fc0"],static:["Static fire","#d9702a"],launch:["Launch","#7c5fcf"],issue:["Issue","#d9473f"],fts:["FTS","#e6c229"],spin:["Spin Prime","#2fa563"],starlink:["Starlink","#d36fc7"],stackdone:["Stack complete","#cfd6e2"]};
 const OUT={recovered:["Recovered","#287c53"],splashdown:["Splashdown","#207d8a"],lost:["Not recovered / lost","#b94a48"],no_catch:["No catch attempted","#586e83"],unknown:["Recovery unknown","#7765a8"]}; // launch outcome = recovery outcome (set on the Launch event)
 const oc=e=>OUT[e.o]?e.o:"unknown";
@@ -138,7 +138,7 @@ const wavg=a=>{ // robust + recency-weighted mean of [{x,t}] (only used as fallb
  const med=md(a.map(q=>q.x)),sc=Math.max(1.4826*md(a.map(q=>Math.abs(q.x-med))),.15*Math.abs(med),1);let sw=0,sx=0;
  a.forEach((q,i)=>{const w=Math.pow(2,1.5*i/(n-1))/(1+Math.pow((q.x-med)/(2*sc),2));sw+=w;sx+=w*q.x});return sx/sw};
 function derive(){
- const bd=ts(S.updated),P=S.phases,E=S.events,K=S.stack,kd=id=>(S.vehicles.find(v=>v.id===id)||{}).kind,done=P.filter(p=>p.e);
+ const bd=ts(S.updated),P=S.phases,E=S.events,K=S.stack,kd=id=>(S.vehicles.find(v=>v.id===id)||{}).kind,done=P.filter(p=>p.e&&!P.some(q=>q.v===p.v&&q.t==="transport"&&q.s===p.e));
  const bench=(k,t)=>{const b=((S.bench||BENCH)[k]||{})[t];if(b)return b;let best=null;done.forEach(p=>{if(p.t!==t||kd(p.v)!==k)return;const d=Math.round((ts(p.e)-ts(p.s))/D);if(!best||d<best.days)best={days:d,src:p.v}});return best||{days:DEFDUR[t],src:"default"}};
  const t0of=id=>{const f=K.find(m=>m.v===id&&m.k==="first");if(f)return ts(f.d);const s=P.filter(p=>p.v===id&&p.t==="stack");return s.length?Math.min(...s.map(p=>ts(p.s))):null};
  const offs=(k,kk)=>{const d=K.filter(m=>m.k===k&&kd(m.v)===kk&&t0of(m.v)!=null).map(m=>({x:(ts(m.d)-t0of(m.v))/D,t:ts(m.d)}));return wavg(d)};
@@ -146,21 +146,24 @@ function derive(){
   let best=null;K.filter(m=>m.v===v.id&&m.k!=="complete").forEach(m=>{const r=rk.find(x=>x.k===m.k);if(!r)return;const c={date:ts(m.d)+(rEnd-ts(r.d)),obs:ts(m.d),src:ts(r.d),k:(sm(v.kind).find(z=>z[0]===m.k)||[0,m.k])[1],rid};if(!best||c.obs>best.obs||(c.obs===best.obs&&c.src>best.src))best=c});return best};
  const o={phases:[],events:[...E],stack:[...K]};
  S.vehicles.forEach(v=>{
-  const mine=P.filter(p=>p.v===v.id),has=t=>mine.find(p=>p.t===t);let li=-1;ORDER.forEach((t,i)=>{if(has(t))li=i});
-  mine.forEach(p=>{o.phases.push(p.e?p:{...p,e:dstr(Math.max(ts(p.s),bd))});if(!p.e&&(p.t==="transport"||p.t==="refurb"))o.phases.push({v:v.id,t:p.t,s:dstr(Math.max(ts(p.s),bd)),e:dstr(Math.max(ts(p.s),bd)+14*D),f:1,c:1,open:1,n:"Ongoing; no end date has been established."})});
+  const mine=P.filter(p=>p.v===v.id),has=t=>mine.filter(p=>p.t===t).sort((a,b)=>a.s<b.s?1:-1)[0];let li=-1;ORDER.forEach((t,i)=>{if(has(t))li=i});
+  const lastP=li>=0?has(ORDER[li]):null,tx=lastP&&!lastP.e?mine.filter(p=>p.t==="transport"&&ts(p.s)>ts(lastP.s)).sort((a,b)=>a.s<b.s?-1:1)[0]:null;
+  mine.forEach(p=>{const cut=(p===lastP&&tx&&ts(tx.s)<=bd)?ts(tx.s):null;o.phases.push(p.e?p:{...p,e:dstr(cut!=null?cut:Math.max(ts(p.s),bd))});if(!p.e&&(p.t==="transport"||p.t==="refurb"))o.phases.push({v:v.id,t:p.t,s:dstr(Math.max(ts(p.s),bd)),e:dstr(Math.max(ts(p.s),bd)+14*D),f:1,c:1,open:1,n:"Ongoing; no end date has been established."})});
   if(li<0||E.some(e=>e.v===v.id&&e.t==="launch"))return;
   const last=has(ORDER[li]);let s=last.e?ts(last.e):ts(last.s);
+  if(tx&&!tx.e)return; // transport to the Cape still ongoing: no forecast until it ends
+  const intr=!!(tx&&tx.e);if(intr){s=ts(tx.e);if(s<bd)o.phases.push({v:v.id,t:ORDER[li],s:tx.e,e:dstr(bd),n:"Resumed after the transport to the Cape; the duration restarts."})} // interrupted phase resumes after the transport: the duration restarts
   if(last.e)mine.filter(p=>p.t==="transport"&&ts(p.s)>=ts(last.e)).forEach(p=>{s=Math.max(s,p.e?ts(p.e):bd)}); // the forecast continues after the transport to the Cape
   for(let i=last.e?li+1:li;i<6;i++){const t=ORDER[i],b=bench(v.kind,t),est=t==="stack"?stackEst(v):null,g=est?est.date:s+b.days*D,e=Math.max(g,bd),s0=Math.max(s,bd);
-   if(e>s0)o.phases.push({v:v.id,t,s:dstr(s0),e:dstr(e),f:1,c:(i===li&&!last.e)?1:0,n:(est?"Milestone-matched estimate from "+est.k+" progress on "+est.rid+".":"Fastest comparable interval from "+b.src+".")+" Duration: "+Math.round((e-s0)/D)+" days."});
+   if(e>s0)o.phases.push({v:v.id,t,s:dstr(s0),e:dstr(e),f:1,c:(i===li&&!last.e)?1:0,n:(intr&&i===li?"Resumed after the transport to the Cape; the duration restarts. ":"")+(est?"Milestone-matched estimate from "+est.k+" progress on "+est.rid+".":"Fastest comparable interval from "+b.src+".")+" Duration: "+Math.round((e-s0)/D)+" days."});
    const ek={stack:"stackdone",outfit:"cryo",lpt:"static",flight:"launch"}[t];
    if(ek&&!E.some(x=>x.v===v.id&&x.t===ek))o.events.push({v:v.id,t:ek,d:dstr(e),f:1,n:est?"Predicted from matched "+est.k+" progress on "+est.rid+".":"Predicted from "+b.days+"-day "+PNAME[t]+" benchmark set by "+b.src+"."});
    s=e}
-  const t0=t0of(v.id);if(t0!=null){const st=K.filter(m=>m.v===v.id),ks=sm(v.kind).map(m=>m[0]).filter(k=>k!=="first"&&k!=="complete");let la=-1;ks.forEach((k,i)=>{if(st.some(m=>m.k===k))la=i});
+  const t0=t0of(v.id),stackDone=K.some(m=>m.v===v.id&&m.k==="complete")||mine.some(p=>p.t==="stack"&&p.e);if(t0!=null&&!stackDone){const st=K.filter(m=>m.v===v.id),ks=sm(v.kind).map(m=>m[0]).filter(k=>k!=="first"&&k!=="complete");let la=-1;ks.forEach((k,i)=>{if(st.some(m=>m.k===k))la=i});
    const rid=(S.ref||STACK_REF)[v.kind],rk=K.filter(m=>m.v===rid&&rid!==v.id),rd=k=>{const m=rk.find(x=>x.k===k);return m?ts(m.d):null};
    const lk=la>=0?ks[la]:"first",lastObs=Math.max(t0,...st.filter(m=>m.k!=="first").map(m=>ts(m.d)));let prev=lastObs;
    ks.slice(la+1).forEach(k=>{let d=null;const a=rd(k),b0=rd(lk);if(a!=null&&b0!=null)d=lastObs+(a-b0);else{const q=offs(k,v.kind);if(q!=null)d=t0+Math.round(q)*D}
-    if(d==null)return;prev=Math.max(d,prev,bd);o.stack.push({v:v.id,k,d:dstr(prev),f:1})})}});
+    if(d==null)return;const nd=Math.max(d,prev,bd),sf=o.phases.find(p=>p.v===v.id&&p.t==="stack"&&p.f),cap=sf?ts(sf.e):null;prev=cap!=null?Math.max(prev,Math.min(nd,cap)):nd;o.stack.push({v:v.id,k,d:dstr(prev),f:1})})}});
  return o}
 
 // Settings lock: the PIN is stored only as a salted PBKDF2 hash (not readable in the source). Empty PIN_HASH = no lock. Client-side only, so no replacement for server-side protection.
