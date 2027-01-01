@@ -54,14 +54,14 @@ button:not(:disabled):hover{filter:brightness(1.25)}
 #svg [style*="pointer"]:hover,#pace svg [style*="pointer"]:hover{filter:brightness(1.35) drop-shadow(0 0 3px #fff7)}
 #tt{position:fixed;display:none;z-index:50;pointer-events:none;background:#1b222d;border:1px solid #2d3644;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:330px;box-shadow:0 8px 24px #0009}
 #tt b{display:block;color:#fff;margin-bottom:2px}#tt div{color:#cfd4dc}
-.lg .rst{margin-left:auto;border:1px solid var(--line);color:var(--ink)}.lg .rst:disabled{opacity:.4;cursor:default}.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.lh p{margin:0!important}.lh .rst{border:1px solid var(--line);color:var(--ink)}.lh .rst:disabled{opacity:.4;cursor:default}.cx{background:var(--chip)!important;border-color:var(--line)!important}</style></head><body><main>
+.lg .rst{margin-left:auto;border:1px solid var(--line);color:var(--ink)}.lg .rst:disabled{opacity:.4;cursor:default}.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.lh p{margin:0!important}.lh .rst{border:1px solid var(--line);color:var(--ink)}.lh .rst:disabled{opacity:.4;cursor:default}.cx{background:var(--chip)!important;border-color:var(--line)!important}#adm.on{background:var(--acc);border-color:var(--acc);color:#fff}.admin #view>.card{box-shadow:0 0 0 2px var(--acc) inset}.admin #info{border-top-color:var(--acc);color:#ffd9cf}</style></head><body><main>
 <div id="view">
 <header><h1 id="h1">Starship Booster Production Timeline</h1><div class="upd" id="upd"></div></header>
 
 <div class="card">
  <div class="bar"><div class="seg" id="tabs"><button data-k="booster" class="on">Booster</button><button data-k="ship">Starship</button></div><span id="pnote" hidden style="color:var(--mute)">Normalized from each vehicle's first observed section</span><div class="seg" id="views"><button data-t="tl" class="on">Timeline</button><button data-t="pace">Stacking pace</button></div></div>
  <div class="veh"><div><small>Vehicles</small><div id="chips"></div></div>
-  <div style="display:flex;gap:8px"><button id="shot" title="Save screenshot" aria-label="Save screenshot">Screenshot</button><div class="zoom"><div class="seg"><button id="zm">−</button><button id="zr">Reset</button><button id="zp">+</button></div></div></div></div>
+  <div style="display:flex;gap:8px"><button id="adm" hidden></button><button id="admc" hidden title="Copy the current data as data.js">Copy data.js</button><button id="shot" title="Save screenshot" aria-label="Save screenshot">Screenshot</button><div class="zoom"><div class="seg"><button id="zm">−</button><button id="zr">Reset</button><button id="zp">+</button></div></div></div></div>
  <div id="tl">
   <div class="meta"><span id="range"></span><span>Click for details · click legend to filter · drag to pan · scroll, pinch, or +/− to zoom</span></div>
   <div class="chart"><div class="lab" id="lab"></div><div id="sc"><svg id="svg"></svg></div></div>
@@ -71,13 +71,13 @@ button:not(:disabled):hover{filter:brightness(1.25)}
  <div id="pace" class="pace" hidden></div>
 </div>
 
-<footer><span>Made with fresh water through Claude</span><span style="text-align:right">Data: <a href="https://starship-spacex.fandom.com/" target="_blank" rel="noopener">Starship SpaceX Wiki</a> · RingWatchers Discord<br>All credits to @Morra @ RW Discord and his page starship-timeline.pages.dev</span></footer>
 </div>
 <div id="settings" hidden>
 <header><h1>Settings</h1><a href="#" id="back" class="back">← Back to timeline</a></header>
 <div id="gate" class="card ed" hidden><h2>Settings are locked</h2><p>Enter the PIN to continue.</p><form id="gf" style="display:flex;gap:8px;grid-template-columns:none"><input id="gp" type="password" placeholder="PIN" autocomplete="off"><button>Unlock</button></form><p id="gm"></p></div>
 <div id="setc">
 <div class="card ed"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="un">Undo</button><button id="re">Redo</button><span style="color:var(--mute)">Undo or redo your changes (until you reload the page).</span></div></div>
+<div class="card ed"><h2>Admin mode</h2><p>When enabled, you can right-click (or long-press) the timeline to add, edit or delete phases, events and stack milestones. Changes last until you reload: use the Copy data.js button that appears above the timeline and paste the result into data.js.</p><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px"><input type="checkbox" id="admchk"> Enable admin mode on the timeline</label></div>
 <div class="card ed"><h2>Forecast benchmarks</h2><p>Reference durations the forecast uses per phase. Leave Days empty for "auto" (the fastest completed phase found in your data). The stack reference vehicle is used to match stacking progress.</p>
  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px"><label>Booster stack reference<select id="rfb"></select></label><label>Ship stack reference<select id="rfs"></select></label></div>
  <div class="tw"><table><thead><tr><th>Phase</th><th>Booster days</th><th>Booster source</th><th>Ship days</th><th>Ship source</th></tr></thead><tbody id="bt"></tbody></table></div></div>
@@ -103,7 +103,7 @@ button:not(:disabled):hover{filter:brightness(1.25)}
 <script>window.__dataErr="";addEventListener("error",function(e){if(e.filename&&/data\.js/.test(e.filename))window.__dataErr=e.message},true)</script>
 <script src="data.js"></script>
 <script>
-const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"],transport:["Transport to Cape","#a8587a","Transport"],refurb:["Refurbishment","#6f7d3e","Refurb"],inflight:["In flight","#b8452f","In flight"]};
+const PT={stack:["Stacking","#2f6650","Stack"],outfit:["Outfitting / wait","#6e5626","Outfit"],raptor:["Raptor integration","#84591a","Raptors"],proof:["Proof / cryo","#2f5568"],lpt:["Launch-pad tests","#6a4a3a"],flight:["Flight integration","#57467e","Flight prep"],inflight:["In flight","#b8452f","In flight"],refurb:["Refurbishment","#6f7d3e","Refurb"],transport:["Transport to Cape","#a8587a","Transport"]};
 const ET={ring:["Stack progress","#ffffff"],cryo:["Cryo","#2b8fc0"],static:["Static fire","#d9702a"],launch:["Launch","#7c5fcf"],issue:["Issue","#d9473f"],fts:["FTS","#e6c229"],spin:["Spin Prime","#2fa563"],starlink:["Starlink","#d36fc7"],stackdone:["Stack complete","#cfd6e2"]};
 const OUT={recovered:["Recovered","#287c53"],splashdown:["Splashdown","#207d8a"],lost:["Not recovered / lost","#b94a48"],no_catch:["No catch attempted","#586e83"],unknown:["Recovery unknown","#7765a8"]}; // launch outcome = recovery outcome (set on the Launch event)
 const oc=e=>OUT[e.o]?e.o:"unknown";
@@ -113,6 +113,7 @@ function glyph(g,o){const P=(d,a)=>sv("path",{d,...a},g),st={fill:"none",stroke:
  else if(o==="splashdown")P("M12 11c1.7-2 3.3-2 5 0 1.7 2 3.3 2 5 0M12 16c1.7-2 3.3-2 5 0 1.7 2 3.3 2 5 0",st);
  else if(o==="no_catch")P("M14 13h8",st);
  else{P("M14 8a3.5 3.5 0 0 1 7 0c0 3-3.5 3-3.5 6",st);sv("circle",{cx:17.5,cy:17.4,r:1.25,fill:"#fff"},g)}}
+const outStr=(o,x,cy)=>new XMLSerializer().serializeToString(oIcon(o)).replace("<svg ",`<svg x="${x}" y="${cy-10}" `);
 const oIcon=o=>{const v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.setAttribute("viewBox","0 0 24 24");v.setAttribute("width",21);v.setAttribute("height",21);sv("circle",{cx:12,cy:12,r:11.5,fill:OUT[o][1]},v);glyph(sv("g",{transform:"translate(2.2 2.2) scale(.8167)"},v),o);return v};
 const EVL=()=>["spin","cryo","static","fts",...(kind==="ship"?["starlink"]:[]),"launch","issue"]; // legend / filter order per tab
 // Stacking milestones for the pace chart: [key, name, sublabel]. Edit freely.
@@ -192,7 +193,7 @@ const TT=document.createElement("div");TT.id="tt";document.body.appendChild(TT);
 function tipOn(el,lines){const mv=e=>{const w=TT.offsetWidth,h=TT.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;TT.style.left=Math.max(8,x)+"px";TT.style.top=Math.max(8,y)+"px"};
  el.addEventListener("mouseenter",e=>{TT.innerHTML="";TT.appendChild(mk("b",0,lines[0]));lines.slice(1).filter(Boolean).forEach(t=>TT.appendChild(mk("div",0,t)));TT.style.display="block";mv(e)});
  el.addEventListener("mousemove",mv);el.addEventListener("mouseleave",()=>TT.style.display="none")}
-let VR=null; // visible date range follows zoom + pan
+let VR=null,VS=[]; // visible date range follows zoom + pan
 function updRange(){if(!VR)return;const sc=$("sc"),a=VR.min+sc.scrollLeft/VR.ppd*D,b=Math.min(VR.max,VR.min+(sc.scrollLeft+sc.clientWidth-20)/VR.ppd*D);$("range").textContent=fd(a,fy)+" – "+fd(b,fy)}
 function statusOf(v){const bd=ts(S.updated),mine=S.phases.filter(p=>p.v===v.id),lbl=p=>p.l||PT[p.t][0];
  const cur=mine.filter(p=>!p.e).sort((a,b)=>a.s<b.s?1:-1)[0];
@@ -207,7 +208,7 @@ function draw(){TT.style.display="none";
  const now=Date.now(),all=[now,ts(S.updated),...ph.flatMap(p=>[ts(p.s),ts(p.e)]),...ev.map(e=>ts(e.d)),...X.stack.filter(m=>ids.includes(m.v)&&!m.f).map(m=>ts(m.d))];
  const min=Math.min(...all)-14*D,max=Math.max(...all)+30*D,days=(max-min)/D;
  const sc=$("sc"),ppd=Math.max(sc.clientWidth-20,300)/days*zoom,W=Math.ceil(days*ppd),H=34+vs.length*RH+6,x=t=>(t-min)/D*ppd;
- VR={min,max,ppd};updRange();
+ VR={min,max,ppd};VS=vs;updRange();
  const lab=$("lab");lab.innerHTML="";lab.appendChild(mk("div")).style.height="34px";
  vs.forEach(v=>{const r=mk("div","lr"),sp=mk("span",0,v.sub||"Double-click to add status");if(!v.sub)sp.style.opacity=.4;sp.title="Double-click to edit";sp.style.cursor="text";sp.ondblclick=()=>editSub(v,sp);r.appendChild(mk("b",0,v.id));r.appendChild(sp);const q=statusOf(v);if(q){const d=mk("div","st"),i=mk("i");i.style.background=q.c;d.append(i,q.t);r.appendChild(d)}lab.appendChild(r)});
  const svg=$("svg");svg.innerHTML="";svg.setAttribute("width",W);svg.setAttribute("height",H);
@@ -223,18 +224,18 @@ function draw(){TT.style.display="none";
    if(p.open){sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c,opacity:.27,stroke:"#9aa7b8","stroke-dasharray":"5 3"},g);sv("path",{d:`M${x1+w-10} ${y0+38} l5 6 -5 6`,fill:"none",stroke:"#9aa7b8","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"},g)}else if(p.f){sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c,opacity:.55},g);sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:"url(#h)",...(p.c?{}:{stroke:"#ffffff77","stroke-dasharray":"4 3"})},g)}
    else sv("rect",{x:x1,y:y0+30,width:w,height:28,rx:4,fill:c},g);
    const nm=p.l||(PT[p.t][2]??""); if(nm&&w>nm.length*6.5+10)sv("text",{x:x1+7,y:y0+48,class:"lb"},g,nm);
-   tipOn(g,[v.id+" · "+(p.l||PT[p.t][0]),fd(ts(p.s),fy)+" → "+fd(ts(p.e),fy)+" ("+Math.round((ts(p.e)-ts(p.s))/D)+" days)"+(p.f?" · forecast":""),p.n||""]);g.onclick=()=>info(`${v.id} · ${p.l||PT[p.t][0]} · ${fd(ts(p.s),fy)} → ${fd(ts(p.e),fy)}${p.f?" · forecast":""}${p.n?" · "+p.n:""}`)});
+   g.__ref=p.f?null:{k:"p",o:S.phases.find(r=>r.v===p.v&&r.t===p.t&&r.s===p.s)};tipOn(g,[v.id+" · "+(p.l||PT[p.t][0]),fd(ts(p.s),fy)+" → "+fd(ts(p.e),fy)+" ("+Math.round((ts(p.e)-ts(p.s))/D)+" days)"+(p.f?" · forecast":""),p.n||""]);g.onclick=()=>info(`${v.id} · ${p.l||PT[p.t][0]} · ${fd(ts(p.s),fy)} → ${fd(ts(p.e),fy)}${p.f?" · forecast":""}${p.n?" · "+p.n:""}`)});
   if(!hid.has("stack")){const sms=X.stack.filter(m=>m.v===v.id&&!m.f&&m.k!=="complete").sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),f0=X.stack.find(m=>m.v===v.id&&m.k==="first"&&!m.f),sp=ph.filter(p=>p.v===v.id&&p.t==="stack"),t0=f0?ts(f0.d):sp.length?Math.min(...sp.map(p=>ts(p.s))):null;
    const cm=X.stack.find(m=>m.v===v.id&&m.k==="complete"&&!m.f),rp=S.phases.find(p=>p.v===v.id&&p.t==="stack"&&p.e),cd=cm?cm.d:rp?rp.e:null; // big ring only when stacking is finished
-   const ring=(d,title,big)=>{const n=sv("circle",{cx:x(ts(d)),cy:y0+18,r:big?7:5,fill:big?"#fff":"#151b25",stroke:"#fff","stroke-width":big?2.4:1.6,style:"cursor:pointer"},svg),tt=[v.id+" · "+title,fd(ts(d),fy)+(t0!=null?" · "+Math.round((ts(d)-t0)/D)+" days after first section":""),"Stack progress"];tipOn(n,tt);n.onclick=()=>info(tt.join(" · "))};
-   sms.forEach(m=>{const df=sm(v.kind).find(a=>a[0]===m.k)||[0,m.k,""];ring(m.d,df[1]+(df[2]?" ("+df[2]+")":""),false)}); // oldest first, so newer rings sit on top
-   if(cd)ring(cd,"Complete (stacking finished)",true)}
+   const ring=(d,title,big,ref)=>{const n=sv("circle",{cx:x(ts(d)),cy:y0+18,r:big?7:5,fill:big?"#fff":"#151b25",stroke:"#fff","stroke-width":big?2.4:1.6,style:"cursor:pointer"},svg),tt=[v.id+" · "+title,fd(ts(d),fy)+(t0!=null?" · "+Math.round((ts(d)-t0)/D)+" days after first section":""),"Stack progress"];n.__ref=ref;tipOn(n,tt);n.onclick=()=>info(tt.join(" · "))};
+   sms.forEach(m=>{const df=sm(v.kind).find(a=>a[0]===m.k)||[0,m.k,""];ring(m.d,df[1]+(df[2]?" ("+df[2]+")":""),false,{k:"s",o:S.stack.find(r=>r.v===m.v&&r.k===m.k&&r.d===m.d)})}); // oldest first, so newer rings sit on top
+   if(cd)ring(cd,"Complete (stacking finished)",true,cm?{k:"s",o:S.stack.find(r=>r.v===cm.v&&r.k===cm.k&&r.d===cm.d)}:null)}
   ev.filter(e=>e.v===v.id&&!hid.has(e.t)&&!(e.f&&hid.has("fc"))).forEach(e=>{
    const cx=x(ts(e.d)),ring=e.t==="ring",cy=y0+(ring?18:70),c=ET[e.t][1];
    const n=ring?sv("circle",{cx,cy,r:5,fill:"none",stroke:"#fff","stroke-width":1.6},svg)
     :e.f?sv("rect",{x:cx-7,y:cy-7,width:14,height:14,transform:`rotate(45 ${cx} ${cy})`,rx:2,fill:"#10141b",stroke:c,"stroke-width":2,"stroke-dasharray":"3 2"},svg)
     :sv("circle",{cx,cy,r:8,fill:c,stroke:"#10141b","stroke-width":2},svg);
-   n.style.cursor="pointer";tipOn(n,[v.id+" · "+ET[e.t][0],fd(ts(e.d),fy)+(e.f?" · forecast":""),e.n||"",e.t==="launch"&&!e.f?"Outcome: "+OUT[oc(e)][0]:""]);n.onclick=()=>info(`${v.id} · ${ET[e.t][0]} · ${fd(ts(e.d),fy)}${e.f?" · forecast":""}${e.n?" · "+e.n:""}${e.t==="launch"&&!e.f?" · "+OUT[oc(e)][0]:""}`);if(e.t==="launch"&&!e.f){n.setAttribute("fill",OUT[oc(e)][1]);glyph(sv("g",{transform:"translate(2.2 2.2) scale(.8167)"},sv("g",{transform:`translate(${cx-8} ${cy-8}) scale(.696)`,style:"pointer-events:none"},svg)),oc(e))}})});
+   n.style.cursor="pointer";n.__ref=e.f?null:{k:"e",o:S.events.find(r=>r.v===e.v&&r.t===e.t&&r.d===e.d&&(r.n||"")===(e.n||""))};tipOn(n,[v.id+" · "+ET[e.t][0],fd(ts(e.d),fy)+(e.f?" · forecast":""),e.n||"",e.t==="launch"&&!e.f?"Outcome: "+OUT[oc(e)][0]:""]);n.onclick=()=>info(`${v.id} · ${ET[e.t][0]} · ${fd(ts(e.d),fy)}${e.f?" · forecast":""}${e.n?" · "+e.n:""}${e.t==="launch"&&!e.f?" · "+OUT[oc(e)][0]:""}`);if(e.t==="launch"&&!e.f){n.setAttribute("fill",OUT[oc(e)][1]);glyph(sv("g",{transform:"translate(2.2 2.2) scale(.8167)"},sv("g",{transform:`translate(${cx-8} ${cy-8}) scale(.696)`,style:"pointer-events:none"},svg)),oc(e))}})});
  const tx=x(now);sv("line",{x1:tx,x2:tx,y1:22,y2:H,stroke:"#ff5a36","stroke-width":2},svg);sv("text",{x:tx+6,y:44,style:"fill:#ff5a36;font-weight:600"},svg,"Today "+fd(now));
  const ux=x(ts(S.updated));sv("line",{x1:ux,x2:ux,y1:22,y2:H,stroke:"#fff","stroke-dasharray":"3 3","stroke-opacity":.7},svg);sv("text",{x:ux-6,y:44,"text-anchor":"end"},svg,"Updated "+fd(ts(S.updated)));
  if(!vs.length)info(S.vehicles.some(v=>v.kind===kind)?"Select at least one vehicle.":"No vehicles in this tab yet. Add one below.");
@@ -350,16 +351,18 @@ function shot(){
  const ser=new XMLSerializer().serializeToString(c);if(!isP&&zs!==1){zoom=zs;draw()}
  let items=[];
  if(isP){vs.forEach(v=>items.push({k:"line",c:vcol(v),t:v.id}));items.push({k:"dia",c:"#fff",t:"Predicted milestone"});["cryo","static","launch"].filter(k=>!phid.has(k)).forEach(k=>items.push({k:"dot",c:ET[k][1],t:ET[k][0]}))}
- else{Object.entries(PT).filter(([k])=>!hid.has(k)).forEach(([k,v])=>items.push({k:"box",c:v[1],t:v[0]}));if(!hid.has("fc"))items.push({k:"hatch",c:"#888",t:"Runtime forecast"});EVL().filter(k=>!hid.has(k)).forEach(k=>items.push({k:"dot",c:ET[k][1],t:ET[k][0]}))}
+ else{Object.entries(PT).filter(([k])=>!hid.has(k)).forEach(([k,v])=>items.push({k:"box",c:v[1],t:v[0]}));if(!hid.has("fc"))items.push({k:"hatch",c:"#888",t:"Runtime forecast"});EVL().filter(k=>!hid.has(k)).forEach(k=>items.push({k:"dot",c:ET[k][1],t:ET[k][0]}));items.push({k:"lbl",t:"Launch outcomes:"},...Object.entries(OUT).filter(([k])=>k!=="unknown"||S.events.some(e=>e.t==="launch"&&!e.f&&!e.o)).map(([k,x])=>({k:"out",o:k,t:x[0]})))}
  let x=24,y=HH+ch+30,lg="";
  items.forEach(it=>{const w=it.t.length*6.6+44;if(x+w>W-12){x=24;y+=26}
   const cy=y-4;
   if(it.k==="box")lg+=`<rect x="${x}" y="${cy-7}" width="14" height="14" rx="3" fill="${it.c}"/>`;
   else if(it.k==="hatch")lg+=`<rect x="${x}" y="${cy-7}" width="14" height="14" rx="3" fill="#888" opacity=".5"/><rect x="${x}" y="${cy-7}" width="14" height="14" rx="3" fill="url(#h)" stroke="#fff9" stroke-dasharray="3 2"/>`;
   else if(it.k==="dot")lg+=`<circle cx="${x+7}" cy="${cy}" r="7" fill="${it.c}"/>`;
+  else if(it.k==="out")lg+=outStr(it.o,x,cy);
+  else if(it.k==="lbl"){}
   else if(it.k==="line")lg+=`<line x1="${x}" x2="${x+22}" y1="${cy}" y2="${cy}" stroke="${it.c}" stroke-width="2"/>`;
   else lg+=`<rect x="${x+2}" y="${cy-5}" width="10" height="10" transform="rotate(45 ${x+7} ${cy})" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>`;
-  lg+=`<text x="${x+(it.k==="line"?30:22)}" y="${cy+4}" style="font:12px Inter,system-ui,sans-serif;fill:#cfd4dc">${esc(it.t)}</text>`;x+=w+(it.k==="line"?8:0)});
+  lg+=`<text x="${x+(it.k==="line"?30:it.k==="out"?27:it.k==="lbl"?0:22)}" y="${cy+4}" style="font:12px Inter,system-ui,sans-serif;fill:#cfd4dc">${esc(it.t)}</text>`;x+=w+(it.k==="line"?8:0)});
  const H=y+24;let body=`<text x="24" y="46" style="font:700 30px Inter,system-ui,sans-serif;fill:#f3ede4">${esc($("h1").textContent)}</text><text x="${W-24}" y="42" text-anchor="end" style="font:13px Inter,system-ui,sans-serif;fill:#9098a5">${esc($("upd").textContent)}</text>`;
  if(!isP)vs.forEach((v,i)=>{const y0=HH+34+i*RH;body+=`<text x="24" y="${y0+40}" style="font:700 14px Inter,system-ui,sans-serif;fill:#f3ede4">${esc(v.id)}</text><text x="24" y="${y0+56}" style="font:11px Inter,system-ui,sans-serif;fill:#9098a5">${esc(v.sub||"")}</text>${(()=>{const q=statusOf(v);return q?`<rect x="24" y="${y0+63}" width="8" height="8" rx="2" fill="${q.c}"/><text x="38" y="${y0+71}" style="font:11px Inter,system-ui,sans-serif;fill:#cfd4dc">${esc(q.t)}</text>`:""})()}`});
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>text{fill:#9098a5;font:10px Inter,system-ui,sans-serif}.lb{fill:#fff;font-size:11px}</style><rect width="100%" height="100%" fill="#151b25"/>${body}${ser}${lg}</svg>`;
@@ -385,6 +388,40 @@ function go(p){page=p;try{location.hash=p==="settings"?"settings":""}catch(e){}r
 $("upd").onclick=e=>{if(e.detail===3)go("settings")};$("back").onclick=e=>{e.preventDefault();go("view")};
 addEventListener("hashchange",()=>{page=location.hash==="#settings"?"settings":"view";route()});
 $("sc").addEventListener("scroll",updRange,{passive:true});
+// ===== Admin mode: right-click (long-press on touch) the timeline to add, edit or delete =====
+let adminOn=false;
+function modal(title,fields,okText,onOk){const m=document.createElement("div");m.style.cssText="position:fixed;inset:0;background:#000b;z-index:98;display:flex;align-items:center;justify-content:center;padding:16px";
+ const c=mk("form");c.style.cssText="background:#151b25;border:1px solid var(--line);border-radius:14px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px";c.appendChild(mk("b",0,title));const inp={};
+ fields.forEach(f=>{const l=mk("label",0,f.label);let i;if(f.type==="select"){i=mk("select");f.opts.forEach(([v,t])=>{const o=mk("option",0,t);o.value=v;i.appendChild(o)})}else{i=mk("input");i.type=f.type||"text";if(f.ph)i.placeholder=f.ph}i.value=f.val??"";inp[f.k]=i;l.appendChild(i);c.appendChild(l)});
+ const msg=mk("div");msg.style.cssText="color:#ffb4b4;font-size:12px;min-height:16px";c.appendChild(msg);
+ const bar=mk("div"),ok=mk("button",0,okText),no=mk("button",0,"Cancel");bar.style.cssText="display:flex;gap:8px;justify-content:flex-end";ok.style.cssText="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600";no.type="button";bar.append(no,ok);c.appendChild(bar);m.appendChild(c);document.body.appendChild(m);
+ const close=()=>m.remove();no.onclick=close;m.onmousedown=e=>{if(e.target===m)close()};
+ c.onsubmit=async e=>{e.preventDefault();const val={};for(const k in inp)val[k]=inp[k].value;const r=await onOk(val);if(r)msg.textContent=r;else close()};
+ const f1=c.querySelector("input,select");if(f1)f1.focus()}
+function ctxMenu(x,y,title,items){const old=document.getElementById("cm");if(old)old.remove();const m=document.createElement("div");m.id="cm";m.style.cssText=`position:fixed;left:${x}px;top:${y}px;z-index:97;background:#1b222d;border:1px solid #2d3644;border-radius:10px;padding:6px;min-width:210px;box-shadow:0 10px 30px #000a`;
+ const h=mk("div",0,title);h.style.cssText="padding:4px 10px 6px;color:var(--mute);font-size:11px";m.appendChild(h);
+ items.forEach(([t,f,d])=>{const b=mk("button",0,t);b.style.cssText="display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px"+(d?";color:#ff8a8a":"");b.onmouseenter=()=>{b.style.background="#ffffff14"};b.onmouseleave=()=>{b.style.background="none"};b.onclick=()=>{m.remove();f()};m.appendChild(b)});
+ document.body.appendChild(m);const r=m.getBoundingClientRect();if(r.right>innerWidth-8)m.style.left=Math.max(8,innerWidth-r.width-8)+"px";if(r.bottom>innerHeight-8)m.style.top=Math.max(8,innerHeight-r.height-8)+"px";
+ const off=e=>{if(!m.contains(e.target)){m.remove();removeEventListener("mousedown",off,true)}};setTimeout(()=>addEventListener("mousedown",off,true),0)}
+function formP(v,o,date){const ed=!!o;modal((ed?"Edit phase · ":"Add phase · ")+v.id,[{k:"t",label:"Phase",type:"select",opts:Object.keys(PT).map(k=>[k,PT[k][0]]),val:o?o.t:"stack"},{k:"s",label:"Start",type:"date",val:o?o.s:date},{k:"e",label:"End (empty = ongoing)",type:"date",val:o?o.e||"":""},{k:"l",label:"Label",ph:"optional",val:o?o.l||"":""}],ed?"Save":"Add",val=>{if(!val.s)return"Start date is required.";if(val.e&&val.e<val.s)return"End is before the start.";const r={t:val.t,s:val.s,e:val.e},l=val.l.trim();if(ed){Object.assign(o,r);if(l)o.l=l;else delete o.l}else S.phases.push({v:v.id,...r,...(l?{l}:{})});change()})}
+function formE(v,o,date){const ed=!!o;modal((ed?"Edit event · ":"Add event · ")+v.id,[{k:"t",label:"Event",type:"select",opts:Object.keys(ET).filter(k=>k!=="starlink"||v.kind==="ship").map(k=>[k,ET[k][0]]),val:o?o.t:"cryo"},{k:"d",label:"Date",type:"date",val:o?o.d:date},{k:"n",label:"Note",ph:"optional",val:o?o.n||"":""},{k:"o",label:"Launch outcome",type:"select",opts:[["","Unknown"],...Object.entries(OUT).filter(([k])=>k!=="unknown").map(([k,x])=>[k,x[0]])],val:o?o.o||"":""}],ed?"Save":"Add",val=>{if(!val.d)return"Date is required.";const n=val.n.trim();if(ed){o.t=val.t;o.d=val.d;o.n=n;if(val.o)o.o=val.o;else delete o.o}else S.events.push({v:v.id,t:val.t,d:val.d,n,...(val.o?{o:val.o}:{})});change()})}
+function formS(v,o,date){const ed=!!o;modal((ed?"Edit stack milestone · ":"Add stack milestone · ")+v.id,[{k:"k",label:"Milestone",type:"select",opts:sm(v.kind).map(m=>[m[0],m[1]+(m[2]?" "+m[2]:"")]),val:o?o.k:sm(v.kind)[0][0]},{k:"d",label:"Date",type:"date",val:o?o.d:date}],ed?"Save":"Add",val=>{if(!val.d)return"Date is required.";if(ed){o.k=val.k;o.d=val.d}else S.stack.push({v:v.id,k:val.k,d:val.d});change()})}
+function adminMenu(e,v,date,ref){const items=[],o=ref&&ref.o;
+ if(o&&ref.k==="p"){items.push(["Edit phase",()=>formP(v,o,date)]);if(!o.e)items.push(["End phase on "+fd(ts(date)),()=>{o.e=date;change()}]);items.push(["Delete phase",()=>{S.phases=S.phases.filter(x=>x!==o);change()},1])}
+ if(o&&ref.k==="e")items.push(["Edit event",()=>formE(v,o,date)],["Delete event",()=>{S.events=S.events.filter(x=>x!==o);change()},1]);
+ if(o&&ref.k==="s")items.push(["Edit stack milestone",()=>formS(v,o,date)],["Delete stack milestone",()=>{S.stack=S.stack.filter(x=>x!==o);change()},1]);
+ items.push(["Add phase here…",()=>formP(v,null,date)],["Add event here…",()=>formE(v,null,date)],["Add stack milestone here…",()=>formS(v,null,date)]);
+ ctxMenu(e.clientX,e.clientY,v.id+" · "+fd(ts(date),fy),items)}
+$("sc").addEventListener("contextmenu",e=>{if(!adminOn||!VR)return;const svg=$("svg"),r=svg.getBoundingClientRect(),v=VS[Math.floor((e.clientY-r.top-34)/RH)];if(!v)return;e.preventDefault();let t=e.target;while(t&&t!==svg&&!t.__ref)t=t.parentNode;adminMenu(e,v,dstr(VR.min+(e.clientX-r.left)/VR.ppd*D),t&&t.__ref)});
+$("lab").addEventListener("contextmenu",e=>{if(!adminOn)return;const row=e.target.closest(".lr");if(!row)return;const v=VS[[...$("lab").querySelectorAll(".lr")].indexOf(row)];if(!v)return;e.preventDefault();adminMenu(e,v,S.updated,null)});
+let lp=null;$("sc").addEventListener("touchstart",e=>{if(!adminOn||e.touches.length!==1)return;const t=e.touches[0],tg=e.target;lp=setTimeout(()=>tg.dispatchEvent(new MouseEvent("contextmenu",{clientX:t.clientX,clientY:t.clientY,bubbles:true,cancelable:true})),650)},{passive:true});
+["touchend","touchmove","touchcancel"].forEach(n=>$("sc").addEventListener(n,()=>clearTimeout(lp),{passive:true}));
+async function tryPin(p){let L={n:0,u:0};try{L=JSON.parse(localStorage.getItem("ss-lock"))||L}catch(x){}const w=Math.ceil((L.u-Date.now())/1000);if(w>0)return"Too many attempts. Try again in "+w+"s.";if(!(window.crypto&&crypto.subtle))return"This browser cannot verify the PIN.";
+ if(await hashPin(p)===PIN_HASH){try{localStorage.removeItem("ss-lock")}catch(x){}unlocked=true;return""}L.n++;if(L.n>=3)L.u=Date.now()+Math.min(30*Math.pow(2,L.n-3),3600)*1000;try{localStorage.setItem("ss-lock",JSON.stringify(L))}catch(x){}return"Wrong PIN."}
+function setAdmin(on){adminOn=on;document.body.classList.toggle("admin",on);$("admchk").checked=on;$("admc").hidden=!on;
+ info(on?"Admin mode: right-click (or long-press) a row to add something, or a bar or dot to edit or delete it. Changes last until you reload: use Copy data.js and paste it into data.js.":"Click a bar or icon for details.")}
+$("admchk").onchange=()=>setAdmin($("admchk").checked);
+$("admc").onclick=async()=>{try{await navigator.clipboard.writeText(toDataJs(S));info("data.js copied to the clipboard.")}catch(e){info("Copy is not supported here: use Export data.js in Settings.")}};
 addEventListener("resize",draw);refresh();route();
 if(!DATA_OK){const b=document.createElement("div");b.style.cssText="background:#3a1d1d;border:1px solid #7a2e2e;color:#ffd6d6;border-radius:10px;padding:12px 14px;margin-bottom:16px";b.textContent=window.__dataErr?"data.js has an error: "+window.__dataErr+". Check the first line: it must start with exactly one \"const SAMPLE = {\".":"data.js could not be loaded. Put data.js in the same folder as index.html (exact name, lowercase) and reload.";$("view").prepend(b)}
 </script></body></html>
